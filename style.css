@@ -7,6 +7,7 @@
   --accent: #e07a10;
   --accent-soft: #fdf0e1;
   --link: #1f5f8b;
+  --brand-navy: #1b4468;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -19,6 +20,7 @@
     --accent: #f29433;
     --accent-soft: #2c2218;
     --link: #7fb8e0;
+    --brand-navy: #e9eef5;
   }
 }
 * { box-sizing: border-box; }
@@ -39,14 +41,29 @@ header.top {
   border-bottom: 3px solid var(--accent);
   margin-bottom: 20px;
 }
-.brand {
-  font-weight: 800;
-  font-size: 15px;
-  letter-spacing: .02em;
-  color: var(--accent);
-  text-transform: lowercase;
+.masthead {
+  display: flex; align-items: center; gap: 16px;
+  text-decoration: none; color: inherit; margin-bottom: 18px;
 }
-h1 { font-size: clamp(26px, 6vw, 36px); line-height: 1.15; margin: 6px 0 10px; }
+.logo {
+  flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--accent-soft), 0 6px 18px rgba(0,0,0,.12);
+}
+.group { display: flex; flex-direction: column; min-width: 0; }
+.group-name {
+  font-size: clamp(20px, 5.4vw, 26px); font-weight: 800; line-height: 1.15;
+  color: var(--brand-navy); letter-spacing: -.01em;
+}
+.group-name small { font-size: .7em; font-weight: 600; color: var(--muted); }
+.group-sub {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--accent); margin-top: 4px;
+}
+@media (min-width: 720px) {
+  .logo { width: 104px; height: 104px; }
+  .masthead { gap: 20px; }
+}
+h1 { font-size: clamp(22px, 5.2vw, 30px); line-height: 1.2; margin: 0 0 8px; }
 .meta { color: var(--muted); font-size: 15px; margin: 0; }
 .meta span { white-space: nowrap; }
 
