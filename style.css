@@ -175,6 +175,26 @@ details.ed[open] > summary::after { transform: rotate(180deg); }
 .ed-body .permalink { display: inline-block; margin: 12px 4px 0; }
 footer a { color: inherit; }
 
+/* Botão do grupo do WhatsApp */
+.wa-btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 18px 0 14px;
+  border-radius: 999px; background: #0f7a5c; color: #fff; font-size: 15px; font-weight: 700;
+  text-decoration: none; box-shadow: 0 2px 8px rgba(15,122,92,.25); margin: 0 0 18px;
+}
+a.wa-btn:hover, a.wa-btn:focus-visible { background: #0b6249; }
+.wa-icon { width: 22px; height: 22px; flex: 0 0 auto; }
+.wa-icon path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.wa-icon path.wa-phone { fill: currentColor; stroke: none; }
+.wa-soon { background: transparent; color: var(--muted); border: 1px dashed var(--line); box-shadow: none; cursor: default; }
+.wa-soon small { font-weight: 500; }
+.wa-cta {
+  margin-top: 30px; padding: 20px 18px; border-radius: 14px; text-align: center;
+  background: var(--card); border: 1px solid var(--line);
+}
+.wa-cta p { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+.wa-cta strong { color: var(--brand-navy); }
+.wa-cta .wa-btn { margin: 0; }
+
 /* Ecrãs largos: um pouco mais de respiro */
 @media (min-width: 720px) {
   body { font-size: 18px; }
@@ -184,6 +204,6 @@ footer a { color: inherit; }
 @media print {
   body { background: #fff; color: #000; font-size: 12pt; }
   article.news { break-inside: avoid; border-color: #ccc; }
-  nav.toc, a.read, .search { display: none; }
+  nav.toc, a.read, .search, .wa-btn, .wa-cta { display: none; }
   details.ed { border: 0; }
 }
