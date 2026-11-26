@@ -18,12 +18,18 @@
   <h1>Resumo diário — Setor Automóvel</h1>
   <p class="meta"><span>Quinta-feira, 26 de novembro de 2026</span> · <span>10 notícias</span> · <span>25/11 00h50 a 26/11 06h50 (últimas 30 horas)</span></p>
 </header>
-<div class="search">
-  <input id="q" type="search" placeholder="Pesquisar 30 notícias (ex.: BYD)" aria-label="Pesquisar notícias">
-  <span id="q-info" aria-live="polite"></span>
+<div class="search" role="search">
+  <div class="search-box">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="q" type="search" enterkeyhint="search" autocomplete="off"
+      placeholder="Pesquisar em 3 newsletters (30 notícias)" aria-label="Pesquisar nas newsletters por nome, tema ou data">
+    <button id="q-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button>
+  </div>
+  <p id="q-info" aria-live="polite"></p>
+  <nav id="q-results" aria-label="Newsletters encontradas" hidden></nav>
 </div>
 <main>
-<section class="latest">
+<section class="latest edition" id="d2026-11-26" data-label="Quinta-feira, 26 de novembro de 2026" data-short="Qui · 26/11/2026" data-keys="2026-11-26 26/11 26/11/2026 26-11-2026">
 <h2 class="sec">Última edição <a class="permalink" href="2026-11-26/">link fixo</a></h2>
 <article class="news" id="d2026-11-26-n1">
   <span class="num">1</span><h3>Agência para o Clima quer lançar apoio à renovação de frotas em 2027</h3>
@@ -95,7 +101,7 @@
 </section>
 <section class="history">
 <h2 class="sec">Edições anteriores</h2>
-<details class="ed" id="d2026-11-25">
+<details class="ed edition" id="d2026-11-25" data-label="Quarta-feira, 25 de novembro de 2026" data-short="Qua · 25/11/2026" data-keys="2026-11-25 25/11 25/11/2026 25-11-2026">
   <summary><span class="ed-date">Quarta-feira, 25 de novembro de 2026</span><span class="ed-count">10 notícias</span></summary>
   <div class="ed-body">
 <article class="news" id="d2026-11-25-n1">
@@ -168,7 +174,7 @@
   <a class="permalink" href="2026-11-25/">Link desta edição</a>
   </div>
 </details>
-<details class="ed" id="d2026-11-20">
+<details class="ed edition" id="d2026-11-20" data-label="Sexta-feira, 20 de novembro de 2026" data-short="Sex · 20/11/2026" data-keys="2026-11-20 20/11 20/11/2026 20-11-2026">
   <summary><span class="ed-date">Sexta-feira, 20 de novembro de 2026</span><span class="ed-count">10 notícias</span></summary>
   <div class="ed-body">
 <article class="news" id="d2026-11-20-n1">
@@ -245,23 +251,90 @@
 </main>
 <script>
 (() => {
-  const q = document.getElementById('q'), info = document.getElementById('q-info');
-  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const cards = [...document.querySelectorAll('article.news')];
-  cards.forEach(c => c.dataset.t = norm(c.textContent));
-  q.addEventListener('input', () => {
-    const t = norm(q.value.trim()); let n = 0;
-    cards.forEach(c => { const ok = !t || c.dataset.t.includes(t); c.hidden = !ok; if (ok && t) n++; });
-    document.querySelectorAll('details.ed').forEach(d => {
-      const any = [...d.querySelectorAll('article.news')].some(c => !c.hidden);
-      d.hidden = !!t && !any; if (t) d.open = any;
+  const q = document.getElementById('q'), clr = document.getElementById('q-clear');
+  const info = document.getElementById('q-info'), list = document.getElementById('q-results');
+  // Sem acentos e em minúsculas, carácter a carácter (mantém as posições para o realce)
+  const normc = ch => ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().charAt(0) || ch;
+  const norm = s => Array.from(s, normc).join('');
+  const eds = [...document.querySelectorAll('.edition')].map(el => ({
+    el, label: el.dataset.label, short: el.dataset.short, key: norm(el.dataset.label + ' ' + el.dataset.keys),
+    cards: [...el.querySelectorAll('article.news')].map(c => ({ c, t: norm(c.textContent) }))
+  }));
+  const marks = [...document.querySelectorAll('article.news h3, article.news p.sum')];
+  marks.forEach(m => m.dataset.orig = m.innerHTML);
+
+  function highlight(words) {
+    marks.forEach(m => {
+      m.innerHTML = m.dataset.orig;
+      if (!words.length || m.closest('article').hidden) return;
+      const walk = document.createTreeWalker(m, NodeFilter.SHOW_TEXT); const nodes = [];
+      while (walk.nextNode()) nodes.push(walk.currentNode);
+      nodes.forEach(n => {
+        const txt = n.nodeValue, nt = norm(txt), hits = [];
+        if (nt.length !== txt.length) return;
+        words.forEach(w => { let i = nt.indexOf(w); while (i > -1) { hits.push([i, i + w.length]); i = nt.indexOf(w, i + w.length); } });
+        if (!hits.length) return;
+        hits.sort((x, y) => x[0] - y[0]);
+        const frag = document.createDocumentFragment(); let pos = 0;
+        hits.forEach(([s, e]) => {
+          if (s < pos) return;
+          frag.append(txt.slice(pos, s));
+          const mk = document.createElement('mark'); mk.textContent = txt.slice(s, e); frag.append(mk); pos = e;
+        });
+        frag.append(txt.slice(pos)); n.replaceWith(frag);
+      });
     });
-    document.querySelectorAll('section.latest').forEach(s => {
-      s.hidden = !!t && ![...s.querySelectorAll('article.news')].some(c => !c.hidden);
+  }
+
+  function run() {
+    const raw = q.value.trim(), words = norm(raw).split(/\s+/).filter(Boolean);
+    const on = words.length > 0; clr.hidden = !on;
+    let nEd = 0, nNews = 0; list.innerHTML = '';
+    eds.forEach(ed => {
+      const dateHit = on && words.every(w => ed.key.includes(w));
+      let hits = 0, dado = false;
+      ed.cards.forEach(({ c, t }) => {
+        const ok = !on || dateHit || words.every(w => t.includes(w) || ed.key.includes(w));
+        c.hidden = !ok;
+        if (on && ok) { if (c.classList.contains('highlight')) dado = true; else hits++; }
+      });
+      const found = hits > 0 || dado;
+      ed.el.hidden = on && !found;
+      if (ed.el.tagName === 'DETAILS') ed.el.open = on && found;
+      if (on && found) {
+        nEd++; nNews += hits;
+        const a = document.createElement('a'); a.href = '#' + ed.el.id;
+        const s1 = document.createElement('span'); s1.textContent = ed.short; a.title = ed.label;
+        const s2 = document.createElement('b'); s2.textContent = (hits ? hits + (hits > 1 ? ' notícias' : ' notícia') : '') + (dado ? (hits ? ' + dado do dia' : 'Dado do dia') : '');
+        a.append(s1, s2); list.append(a);
+      }
     });
-    document.querySelectorAll('p.note').forEach(p => p.hidden = !!t);
-    info.textContent = t ? (n ? n + ' resultado' + (n > 1 ? 's' : '') : 'Sem resultados') : '';
+    document.querySelectorAll('p.note, h2.sec').forEach(x => x.hidden = on);
+    info.textContent = !on ? '' : nEd
+      ? 'Encontrado em ' + nEd + ' newsletter' + (nEd > 1 ? 's' : '') + ' · ' + nNews + ' notícia' + (nNews > 1 ? 's' : '')
+      : 'Nenhuma newsletter contém «' + raw + '»';
+    list.hidden = !nEd;
+    highlight(on ? words : []);
+    const u = new URL(location.href);
+    if (on) u.searchParams.set('q', raw); else u.searchParams.delete('q');
+    history.replaceState(null, '', u);
+  }
+
+  let timer; q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', ev => { if (ev.key === 'Enter') { clearTimeout(timer); run(); q.blur(); } });
+  clr.addEventListener('click', () => { q.value = ''; run(); q.focus(); });
+  list.addEventListener('click', ev => {
+    const a = ev.target.closest('a'); if (!a) return; ev.preventDefault();
+    const el = document.querySelector(a.getAttribute('href'));
+    if (el.tagName === 'DETAILS') el.open = true;
+    const y = el.getBoundingClientRect().top + scrollY - document.querySelector('.search').offsetHeight - 8;
+    scrollTo({ top: y, behavior: 'smooth' });
   });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === '/' && document.activeElement !== q) { ev.preventDefault(); q.focus(); }
+  });
+  const start = new URLSearchParams(location.search).get('q');
+  if (start) { q.value = start; run(); }
 })();
 </script>
 </div>
